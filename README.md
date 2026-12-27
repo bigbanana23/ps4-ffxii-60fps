@@ -7,17 +7,48 @@ Runs the PS4 version at 60 fps instead of 30, at normal game speed, and adds a f
 | Game | FINAL FANTASY XII THE ZODIAC AGE, US version, **CUSA05532** |
 | Update | **1.08** (`01.08`); other regions and versions will not work |
 | Patch version | 1.0 |
-| Needs | A jailbroken console with a loader for GoldHEN-format XML patches |
+| Needs | A jailbroken console, and either a loader for GoldHEN-format XML patches or a way to install a modified game |
 | Tested on | PS5 only (see [Testing](#testing)) |
 
 ## Install
 
+The patch comes in two forms with the same changes. **Use one of them, not both.**
+
+| | XML patch | Executable patch |
+|---|---|---|
+| File | [`CUSA05532.xml`](CUSA05532.xml) | [`eboot.bin.bps`](executable/eboot.bin.bps) or [`eboot.elf.bps`](executable/eboot.elf.bps) |
+| How it works | A patch loader applies it each time the game starts | You patch the game's program file once |
+| Game files on disk | Not changed | `eboot.bin` is replaced |
+| To remove it | Switch the entry off | Put the original `eboot.bin` back |
+| Tested on a console | Yes, on PS5 | **No**, only checked on a PC |
+
+If you are not sure, use the XML patch.
+
+### Option 1: XML patch
+
 1. Install game update 1.08.
-2. Copy [`CUSA05532.xml`](CUSA05532.xml) to your loader's patch folder. For GoldHEN that is `/data/GoldHEN/patches/xml/`. In PS5Upload, import the file as a patch for the game.
+2. Copy `CUSA05532.xml` to your loader's patch folder. For GoldHEN that is `/data/GoldHEN/patches/xml/`. In PS5Upload, import the file as a patch for the game.
    If you already have a `CUSA05532.xml` there, keep a copy: this one replaces it.
 3. Switch on the entry **60 FPS** and start the game.
 
-To uninstall, switch the entry off or delete the file. The game itself is not changed on disk.
+To uninstall, switch the entry off or delete the file.
+
+### Option 2: Executable patch
+
+You need the fake-signed (not encrypted) `eboot.bin` from your own copy of update 1.08, and a way to put the changed file back: a rebuilt update package, or a game folder you can edit.
+
+1. Keep a copy of the original `eboot.bin`.
+2. Apply `eboot.bin.bps` with a BPS patcher such as [Floating IPS](https://github.com/Alcaro/Flips) or [RomPatcher.js](https://www.marcrobledo.com/RomPatcher.js/).
+3. Put the patched `eboot.bin` in place of the original. No patch loader is needed.
+
+BPS patches carry checksums, so a patcher can refuse a file that does not match. Fake-signed files can differ between dumps even when the game code is the same. If yours is refused, unwrap it to a plain ELF, apply `eboot.elf.bps`, and sign the result again.
+
+| File | SHA-256 before | SHA-256 after |
+|---|---|---|
+| `eboot.bin` | `18c22f7534c5ab388adfeae937b1923235df00bf7f93ca827aae0c41c4bb5a87` | `5dd9cbd8ded7059f3398a5c60a0737e9c5eb815df2e7750b111ec1dd5fc2a4dd` |
+| `eboot.elf` | `87642a2e8c5cfb7d9474daa456f1e5f9013ba8373abd36cdde8b93c599c4edf1` | `cd5a188524a6e3a18b60f636fd83e02897c1d564f7108a9bc526b9df1d550681` |
+
+This form has not been started on a console yet. The check on a PC confirmed that both patches give exactly these files, and that the patched program holds the same changes as the XML patch.
 
 ## Frame rate setting
 
@@ -40,13 +71,15 @@ Tested on a PS5 with the PS5Upload patch loader, with frame rate logs from the c
 
 No crashes in any of these runs. The later parts were reached with completed saves, so **the story has not been played from start to finish** with the patch.
 
-These runs used the same patch lines as this file, plus extra test-only entries (for example one that blocks autosaves).
+These runs used the same patch lines as the XML file, plus extra test-only entries (for example one that blocks autosaves).
+
+Not every magick, technick, Quickening and Esper was tried one by one.
 
 **Not tested:** PS4 and PS4 Pro. The patch removes the 30 fps limit but does not make the game lighter to run, so a PS4 may not hold 60 fps. Reports are welcome.
 
 ## Known differences from the original
 
-- **Chocobo rides:** the ride timer runs in real seconds. A 180-second ride lasts 180 seconds, against about 194 in the original.
+- **Chocobo rides:** the ride timer starts at 180 and now counts real seconds, which is also how the PC version's code works. In the original PS4 game it ran about 7% slow, so a full ride there would last about 194 seconds (worked out from a short recording, not a full ride).
 
 If you find something that runs too fast or too slow, please open an issue. Say where in the game it happens, and whether it also happens with Frame Rate set to 30 FPS.
 
