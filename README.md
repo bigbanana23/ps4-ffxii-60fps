@@ -6,7 +6,7 @@ Runs the PS4 version at 60 fps instead of 30, at normal game speed, and adds a f
 |---|---|
 | Game | FINAL FANTASY XII THE ZODIAC AGE, US version, **CUSA05532** |
 | Update | **1.08** (`01.08`); other regions and versions will not work |
-| Patch version | 1.0 |
+| Patch version | 1.1 (see [Changes](#changes)) |
 | Needs | A jailbroken console, and either a loader for GoldHEN-format XML patches or a way to install a modified game |
 | Tested on | PS5 only (see [Testing](#testing)) |
 
@@ -45,8 +45,8 @@ BPS patches carry checksums, so a patcher can refuse a file that does not match.
 
 | File | SHA-256 before | SHA-256 after |
 |---|---|---|
-| `eboot.bin` | `18c22f7534c5ab388adfeae937b1923235df00bf7f93ca827aae0c41c4bb5a87` | `5dd9cbd8ded7059f3398a5c60a0737e9c5eb815df2e7750b111ec1dd5fc2a4dd` |
-| `eboot.elf` | `87642a2e8c5cfb7d9474daa456f1e5f9013ba8373abd36cdde8b93c599c4edf1` | `cd5a188524a6e3a18b60f636fd83e02897c1d564f7108a9bc526b9df1d550681` |
+| `eboot.bin` | `18c22f7534c5ab388adfeae937b1923235df00bf7f93ca827aae0c41c4bb5a87` | `60b3a62c46e40c1aca3fb771f5af774f6d18494c05eb13bf7ecf8a5c59226164` |
+| `eboot.elf` | `87642a2e8c5cfb7d9474daa456f1e5f9013ba8373abd36cdde8b93c599c4edf1` | `f716d23ca083269e90b937105878aa69e2c2e2bd83f9a28b2146684d64023b34` |
 
 This form has not been started on a console yet. The check on a PC confirmed that both patches give exactly these files, and that the patched program holds the same changes as the XML patch.
 
@@ -69,20 +69,31 @@ Tested on a PS5 with the PS5Upload patch loader, with frame rate logs from the c
 | Final dungeon and all final bosses | 59.9 | 59.0 |
 | Ending and credits (23 minutes) | 59.9 | 59.0 |
 
-No crashes in any of these runs. The later parts were reached with completed saves, so **the story has not been played from start to finish** with the patch.
+No crashes in any of these runs. They were made with versions before 1.1, which differs only in the few places listed under [Changes](#changes). The later parts were reached with completed saves, so **the story has not been played from start to finish** with the patch.
 
 These runs used the same patch lines as the XML file, plus extra test-only entries (for example one that blocks autosaves).
 
-Every magick (81), technick (24), Quickening (18) and Esper (13, with its normal and final attack) was also used at least once with the patch and once without it, and timed inside the game. The game ran at normal speed throughout and nothing crashed. Single actions end a fraction of a second earlier than in the original, by about the same amount whether they are short or long. Quickening chains and concurrences were not tested.
+Every magick (81), technick (24), Quickening (18) and Esper (13, with its normal and final attack) was used at least once with version 1.1 and once without the patch, timed inside the game, and the pictures were compared with recordings of the original wherever the target was on screen. The game ran at normal speed throughout and nothing crashed. Single actions end a fraction of a second earlier than in the original, by about the same amount whether they are short or long. Quickening chains and concurrences were not tested.
 
 **Not tested:** PS4 and PS4 Pro. The patch removes the 30 fps limit but does not make the game lighter to run, so a PS4 may not hold 60 fps. Reports are welcome.
 
 ## Known differences from the original
 
 - **Chocobo rides:** the ride timer starts at 180 and now counts real seconds, which is also how the PC version's code works. In the original PS4 game it ran about 7% slow, so a full ride there would last about 194 seconds (worked out from a short recording, not a full ride).
-- **Ruin Impendent (Basch's second Quickening):** when the picture shatters, the glass is bright white for about two seconds. In the original it is dark. Only the look changes.
 
 If you find something that runs too fast or too slow, please open an issue. Say where in the game it happens, and whether it also happens with Frame Rate set to 30 FPS.
+
+## Changes
+
+**1.1**
+- Effect scripts of magicks, technicks, Quickenings and Espers that begin partway through a scene now start on the right frame. In 1.0 they started one frame late and could skip their first commands, so some effects looked slightly different from the original.
+- Ruin Impendent (Basch's second Quickening): the glass is dark again when the picture shatters, as in the original. In 1.0 it was bright white.
+- One small animation step that 1.0 had left at its 30 fps size is now halved.
+
+If you use 1.0, replace the XML file, or apply the new BPS file to the original `eboot.bin` (not to a patched one).
+
+**1.0**
+- First release.
 
 ## How it works
 
