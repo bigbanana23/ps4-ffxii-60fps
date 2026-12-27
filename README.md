@@ -73,13 +73,14 @@ No crashes in any of these runs. The later parts were reached with completed sav
 
 These runs used the same patch lines as the XML file, plus extra test-only entries (for example one that blocks autosaves).
 
-Not every magick, technick, Quickening and Esper was tried one by one.
+Every magick (81), technick (24), Quickening (18) and Esper (13, with its normal and final attack) was also used at least once with the patch and once without it, and timed inside the game. The game ran at normal speed throughout and nothing crashed. Single actions end a fraction of a second earlier than in the original, by about the same amount whether they are short or long. Quickening chains and concurrences were not tested.
 
 **Not tested:** PS4 and PS4 Pro. The patch removes the 30 fps limit but does not make the game lighter to run, so a PS4 may not hold 60 fps. Reports are welcome.
 
 ## Known differences from the original
 
 - **Chocobo rides:** the ride timer starts at 180 and now counts real seconds, which is also how the PC version's code works. In the original PS4 game it ran about 7% slow, so a full ride there would last about 194 seconds (worked out from a short recording, not a full ride).
+- **Ruin Impendent (Basch's second Quickening):** when the picture shatters, the glass is bright white for about two seconds. In the original it is dark. Only the look changes.
 
 If you find something that runs too fast or too slow, please open an issue. Say where in the game it happens, and whether it also happens with Frame Rate set to 30 FPS.
 
