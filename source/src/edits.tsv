@@ -1,0 +1,625 @@
+# PC site	PS4 address	kind	edit for 60 logic ticks/s	note   (read by eye, both sides)
+# kinds: I = integer in the instruction; F = float constant (needs own copy of the constant); C = cave code (scale a register); N = no change needed; X = PC-only code
+184972		X	main loop	
+18684d		X	result not used	
+186856		X	result not used	
+1868a9		X	result not used	
+1868b2		X	result not used	
+18d552	1295e	I	mov 0xa -> 0x14	
+18f0ed	129eb	I	cmp 0xa -> 0x14	
+1aa2c0	aa18c	F	double 0.1 -> 0.05	64-bit constant; one load serves both directions
+1aa324	aa18c	F	same edit as 1aa2c0	
+1d8d40	ca220	I	rewrite in place: add esi,esi; add edx,edx; store +10, store +14; ret (11 bytes, 16 free)	
+1d8d4c	ca220	I	same edit as 1d8d40	
+1d8fc0		X	show-for-n-frames call the PC added; PS4 show call takes no count	
+1ebd00		X	PC input code	
+1ec1b3		X	PC input code	
+1ec6b6	-	X	-	is60_flag
+1ec776	-	X	-	is60_flag
+1ed026	-	X	-	is60_flag
+1ed0da	-	X	-	is60_flag
+1ed1e4	-	X	-	is60_flag
+1ed270	-	X	-	is60_flag
+1edae9	-	X	-	is60_flag
+1edbd0	-	X	-	is60_flag
+1edcd6	-	X	-	is60_flag
+1edda9	-	X	-	is60_flag
+1ede70	-	X	-	is60_flag
+1ede84	-	X	-	is60_flag
+1edec0	-	X	-	is60_flag
+2291e9		N		first-tick alignment only (at most 1/60 s)
+2291f2		X	PC-only screen, no PS4 fade call with 10 ticks	
+22a19a	f923b	I	mov 2 -> 1	frame advance 2b2bba0
+2337de	187e6b	I	imul 0x1e -> 0x3c	
+2357de	182a86	I	shr 0x24 -> 0x25 (x/30 -> x/60)	
+235ec0	1860d7	F	0.16667 -> 0.083333	5 / 30
+235fff	183ab6	I	shr 0x24 -> 0x25 (x/30 -> x/60)	
+23e265		X	PC-only dialogs (ids 24-2c, texts 894-898)	
+23e612	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 4f3b70	
+242191	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 260440	
+24674a		X	sets the added per-task tick counter	
+248044		X	counts the added per-task tick counter	covered by the dispatcher edit
+24bbe9	3aad18	N		decides 24bbfc
+24bbfc	3aad18,3aad25	F	2.0 -> 1.0	PC keeps 2.0 when 1edda0() is set
+24bdbd	3aac21	N		covered by the every-second-tick edit at 516557
+250546		X	main loop	
+250741	2460e7	I	add 2 -> 1	
+2521e3	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 249c10	
+252a2b	24607b	I	add 2 -> 1	counter that must keep its real-time rate
+252a9d	24615f	I	add 2 -> 1	
+253d8f		X	PC fast-mode/pad code around the alternate 30 fps loop	
+258c36		X	PC double buffer for a matrix block	
+258d8c	3a9251	I	mov edi,2 -> 1	sets the flip interval through 462900; PC keeps 2 when video mode is 3
+258e58	3a9323	I	mov edi,2 -> 1	sets the flip interval through 462900
+25df67	1cf5ba	C	xmm0 *= 0.5 after the load	
+25dfca	1cf5f9	C	script threads: a yield costs 2 ticks	full edit in extra.tsv (4 caves)
+263419		N		first-tick alignment only (at most 1/60 s)
+263602	-	N	-	0 * step
+2644ea	1c100d	F	0.20944 -> 0.10472	
+265868		N		first-tick alignment only (at most 1/60 s)
+265871	4cfc6a,4cfda6,4cfe16	C	point the call 1d4eb0 at a cave: eax = STOCK60 ? edi : 2*edi	same length; PC 265860 scales only while the gates are active; do not edit 1d4eb0 itself: 1fc0c0 divides by the swap interval and corrects itself
+265896		N		first-tick alignment only (at most 1/60 s)
+26589f	4d19e3	C	point the call 1d4eb0 at the same cave as 265871	script frame wait, poll at 4d1a00; PC leaves a wait of 1 unscaled except in some scenes, here doubled too
+266507	-	N	-	0 * step
+269355	1c086e	I	float immediate 1.0 -> 2.0	
+2695f6	1d36b4	I	mov edi,2 -> 1	frame advance setter f8d10
+269c41	1c1fcb	C	store xmm0 * 0.5	func 1c1fb0
+26ab2f	1c0fea	C	xmm0 *= 0.5 before the store	turn speed, field +6c
+26ac06	1c01d0	C	xmm0 *= 0.5 at entry	turn speed, field +50
+26ac76	1c0170	C	xmm0 *= 0.5 at entry	turn speed, field +58
+26c1b2	1c0b55	I	cmp 1 -> 2	
+26c33b	1c04b4	C	inc esi -> esi = esi*2 + 2	func 1c04a0, move over n frames
+26c361	1c04b4	C	same edit as 26c33b	
+26c377	1c04c1	I	float immediate 1.0 -> 2.0	
+26c38e	1c04b4	C	same edit as 26c33b	
+26c449	-	N	-	0 * step
+26c627	-	N	-	0 * step
+26cc97	-	N	-	0 * step
+26d636	1c0110	C	xmm0 *= 0.5 at entry	turn speed, field +3c
+26d6a5	1c1eb0	C	xmm0 *= 0.5 at entry	speed setter
+26d6d0	-	N	-	0 * step = 0
+26d776	1c1e1d	F	108 -> 216	
+26d86d	1c1f1e	F	108 -> 216	PC 30 * inv * 3.6 * v
+26db1b	1d3d27,1d3d60	C	ticks per frame setting for f8d10: 2 -> 1 at 1d3d27; script value halved, at least 1, at 1d3d60	
+276fa6	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 274a10	
+27c8c6	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 273ad0	
+289c8b	28cc83,28cc87	I	mov 0x44 -> 0x80, mov 0x3e -> 0x7a	60*mult + 8 / + 2
+289e21	28cde3,28cde8	I	cmp 0x2c -> 0x59, mov 0x2d -> 0x5a	60*0.75
+28a3bb	28b81b	I	lea +0x10 -> +8	
+28a3d7	28b7fc,28b83b	I	mov 0x3c -> 0x78, cmp 0x3d -> 0x79	
+28a40f	28b8ed,28b8f2	I	cmp 0x2c -> 0x59, mov 0x2d -> 0x5a	
+28a4b3	28b8d9	I	cmp 0x3c -> 0x78	
+28a5a6	28b79e	I	add 6 -> 3	
+28a6fc	28b9db	I	add 6 -> 3	
+28ab21	28bc30,28bc35,28bc49	I	cmp 0x2d -> 0x5a, mov 0x3c -> 0x78, float 15 -> 30	3 edits, last one a constant
+28bc4e	27d9cf,27da27	F	0.017453 -> 0.0087266	
+28bc6f	27da13	F	11 -> 22	
+28bc9e	27d9cf,27da27	F	same edit as 28bc4e	
+28bdab	27e19c	F	-0.1 -> -0.05	shared with 27dd11, which PC scales too
+28bee3	27dabe,27dade,27daf7	F	0.22222 -> 0.11111, 0.6 -> 0.3, 0.001 -> 0.0005	as the PC code
+28c0ae	27dce7,27dd11	F	0.25 -> 0.125, -0.1 -> -0.05	
+28c1ef	27df17	F	0.05 -> 0.025	
+28c20b	27df0f	F	0.25 -> 0.125	same constant as 28c0ae
+28c25f	27df87	F	0.25 -> 0.125	same constant as 28c0ae
+28c273	27df7b	F	0.05 -> 0.025	same constant as 28c1ef
+28c2d7	27dfcc	F	0.125 -> 0.0625	
+28c881	27eef6,27ef0c	I	add 0x20 -> 0x10, add -0x20 -> -0x10	
+28c8b1	27ef2d	F	0.17453 -> 0.08727	
+28cdff	27efc6,27efdb,27efe7	I	add 0x20 -> 0x10, cmp 0x1f -> 0xf, add 0xe0 -> 0xf0	
+28ce50	27f006	F	0.125 -> 0.0625	
+28cf0e	27f09f,27f0b3,27f0c0,27f14c	I	add 0x20 -> 0x10, cmp 0x1f -> 0xf, add -0x20 -> -0x10; 2 copies	third copy: also the cmp/subtract after 27f15d
+28d53a	27f9dc	F	-0.17453 -> -0.087266	
+291408	281e48	I	mov 0x14 -> 0x28	
+2918a8	280e20	F	0.31416 -> 0.15708	
+2918c8	280e0b	F	0.41888 -> 0.20944	
+291aff	2810c3	I	float immediate 0x3ed67750 -> 0x3e567750	
+29937a	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 298050	
+299f43	2949d3	I	mov 0x1e -> 0x3c	
+29a003	297cd6,297cfc	F	-0.16667 -> -0.083333, 0.16667 -> 0.083333	
+29a308	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 299c40	
+29e1b1	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 20f2d0	
+2a21bd	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 2bfc30	
+2a645f	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 2bca10	
+2a7caf		N		start value of a colour fade on its first tick
+2a990d		N		PC delays one state change by a tick
+2b70d0	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 26e3a0	
+2b839b	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 26b800	
+2bbcd7	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 2623c0	
+2bc875	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 2650c0	
+2bda90	ad3a94	I	table bytes 0c 0f 14 19 1e -> 18 1e 28 32 3c	data edit; PC scales its copy 209e610
+2bdb20	270c07	I	mov 0x96 -> 0x12c	
+2bdb49	270c02	I	mov 0x1e -> 0x3c	table values (cmp <= 4) stay
+2be4ae	270d69	C	on every second tick go straight to 270eb9	only this part is gated, so 270d40 must not be in the dispatcher table
+2beb42	26ffa1	I	mov 0x960100 -> 0x12c0100	two halves in one store (slide 0x100, timer 150); was wrongly N: the log message never went away
+2beb78	270538	I	add 0x20 -> 0x10	
+2bebb8	270656,27065d,270661	I	cmp 0x97 -> 0x12d, mov 0x96 -> 0x12c twice	
+2bebdf	27068a	I	cmp 0x96 -> 0x12c	
+2c621b	28ea04	I	add -0x20 -> -0x10	
+2c623d	28e9e5	I	add 0x20 -> 0x10	
+2c6b92	28e96f,28e980,28e9ba,28e9cb	I	cmp 0x1f -> 0xf, lea -0x20 -> -0x10 (2 copies)	
+2c6bb7	28e952,28e99d	I	add 0x20 -> 0x10 (2 copies)	
+2c6c24	28e81d	I	add 0x20 -> 0x10	
+2c6c55	28e836,28e85b	I	cmp 0x1f -> 0xf, add -0x20 -> -0x10	
+2c6c9b	28e871,28e87f	I	add -/+0x20 -> -/+0x10	
+2c6ce1	28e8a5	I	add 0x10 -> 8	
+2c6d4f	28e915	I	add 0x20 -> 0x10	
+2c6d84	28e930,28e933	I	lea -0x20 -> -0x10, cmp 0x20 -> 0x10	
+2c7106	28e266	I	add 0x20 -> 0x10	
+2c7159	28e237	I	add -0x20 -> -0x10	
+2c7200	28e341	I	add 0x20 -> 0x10	
+2c721e	28e35e	I	add 4 -> 2	
+2c7295	28e3db,28e3e9	I	cmp 0x1f -> 0xf, add 0xe0 -> 0xf0	
+2c752f	28e79a	I	add 0x20 -> 0x10	
+2c754b	28e7a9	I	add 0xe0 -> 0xf0	PC base step is 0x40, PS4 is 0x20
+2c758e	28e69e	I	add 0x20 -> 0x10	
+2d37b4	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 251fc0	
+2d55b8	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 293420	
+2d570a	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 2930b0	
+2d588f	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 293260	
+2d5a1c	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 292310	
+2d5cdf	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 293590	
+2d6372	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 292590	
+2e2ce6	1b028b	C	xmm0 *= 0.5 before the store	
+2e48d4	1b407d	C	compare 2*xmm0 with xmm4	
+2e85f6		N		DIFFERS FROM PC: the countdown at 3e23d2 is already halved (42eec6); doubling the start value too would make it last twice as long
+2e8b96	1a7bfc	C	xmm0 *= 2	
+2ec3a4	1afaef	C	xmm0 *= 2 before the conversion	
+2ed336		N		DIFFERS FROM PC, see 2e85f6 (countdown at 3e2486)
+2f18dc	1d8eac	C	inc eax -> add eax,2	
+2f1b0b	1d8c90	N		decides 2f1b10
+2f1b10	1d8cb6	I	call 1d4eb0 -> lea eax,[rdi+rdi] + 2-byte nop	
+2f1bd0	1d8c90	N		decides 2f1bd5
+2f1bd5	1d8cb6	I	same edit as 2f1b10	2n+1 instead of 2n+2 in this branch
+2f1c22	1d8c90	N		decides 2f1c27
+2f1c27	1d8cb6	I	same edit as 2f1b10	
+2f1c90	1d8bd8	N		decides 2f1c95
+2f1c95	1d8bd8	C	ebx *= 2 before the store	unless 1edda0() on PC
+2f256b		N		first-tick alignment only (at most 1/60 s)
+2f258c	313080	C	if the type byte is one of 67 68 6a 6b 71 73 74 and esi is odd go to 3135e1	
+2f2c57	3016d0	C	return at once when edi = 2 and [rsi+40] is odd	also covers 3a89df
+2f2c7b		X	scene list 1edbb0	
+2f3790	31378e	I	cmp [r14+48] with 2 -> 4	
+2f3e4a		N		first-tick alignment only (at most 1/60 s)
+2f404b		N		first-tick alignment only (at most 1/60 s)
+2f4074	313e2c	C	esi *= 2 after the load (flicker period)	covers 2f409c and 2f40bd
+2f408d	313e2c	C	esi *= 2 after the load	
+2f409c	313e2c	C	same edit as 2f4074	
+2f40a9	313e2c	C	same edit as 2f408d	
+2f40bd	313e2c	C	same edit as 2f4074	
+2f86a8	2c32d9	I	mov 0x2328 -> 0x4650	
+2f8709		N		DIFFERS FROM PC: the random part (0..89 or 0..14, /100) is in seconds and 2c348a scales it already; the PC doubles it again, a longer charge than at 30 fps
+2f8718		N		DIFFERS FROM PC, see 2f8709 (2c336e)
+2f8863	2c348a	F	30 -> 60	
+2fa1c1	2c379b	C	eax *= 2 (covers both paths)	random wait
+2fa1cf	2c379b	C	same edit as 2fa1c1	
+2fa1e5	2c379b	C	same edit as 2fa1c1	
+2fe80b	174612	I	imul 0x1e -> 0x3c	
+30080a	16b3a4	I	shr 0x24 -> 0x25	
+3012bf	17cf71	I	add 0x96 -> 0x12c	
+303f98	179b64,179b73	F	10 -> 20 (constant), float immediate 10.0 -> 20.0	
+307f58	17859e	I	mov 0x5a -> 0xb4	
+307f86	17856d	I	mov 0x5a -> 0xb4	
+308204	178cc7	F	double 30.0 -> 60.0	8-byte constant ac32e8
+30af50	17543d	I	cmp 0x708 -> 0xe10	
+30af77	17545f,175452	I	mov 0x12c -> 0x258, mov 0x384 -> 0x708	
+317670	18eb34	I	mov 0x12c -> 0x258	
+319206	19e02e	I	mov 0x12c -> 0x258	
+319664	1a3701	I	mov 0x708 -> 0xe10	
+3196e9	1a3725,1a3728	I	imul -0x1e -> -0x3c, lea +0x708 -> +0xe10	
+3205ad	1a0de5,1a0df2	C	scale the float result by 0.5 when edi is one of 0-5, 7-11, 25, 27	24 and 26 are integer cases; PC does the same split
+32157f		X	counter byte +19 and its call do not exist on PS4	
+32ae74		X	initialises the camera smoothing factor 22c3180, see 32d54b	
+32af28	2edfc9,2edfcc	I	cmp 0xe -> 0x1d, mov 0xf -> 0x1e	
+32b053	2ee0d8	F	15 -> 30	
+32bc4a	2ee345	I	mov 0x14 -> 0x28	
+32bfe2	2eb80f	I	mov 0x3c -> 0x78	
+32c212	2ec1c3	F	0.025133 -> 0.012566	
+32c279	2ec239	F	-0.025133 -> -0.012566	
+32c334	2ec2ac	F	-0.04 -> -0.02	
+32c3a2	2ec2df	F	0.04 -> 0.02	
+32c6da	2ebcb6	F	0.041888 -> 0.020944	
+32c7a5	2ebc49,2ebc3d,2ebc4f	I	cmp 0xd -> 0x1c, mov 0xf -> 0x1e, cmp 0xe -> 0x1d	
+32c85e	2eca9d,2ecaaf	F	0.041888 -> 0.020944, -0.041888 -> -0.020944	
+32cf10	2eccca	F	0.1 -> 0.05	
+32d0ad	2edd0a	F	15 -> 30	
+32d471	2ecdf9,2ed343	F	0.083776 -> 0.041888	both inlined copies
+32d4aa		X	user setting block of the PC camera	
+32d54b		X	PC mouse branch of the user camera	
+32d6b3	2ecea0	F	-0.026667 -> -0.013333	
+32d74b		X	PC mouse branch of the user camera	
+32d8e0	2ed026	F	0.083776 -> 0.041888	
+32db16	2ed3c8	F	30 -> 60	
+32dbac	2ed42c	I	cmp 0x1d -> 0x3b	
+32dd65	2ee596	F	0.083776 -> 0.041888	
+32ddfb	2ed4f3,2ed503	I	cmp 0x14 -> 0x28, float 20 -> 40	second is a constant
+32deb6	2ed57f,2ed593	I	cmp 0x3c -> 0x78, float 60 -> 120	second is a constant
+33277f		N		first-tick alignment only (at most 1/60 s)
+3333d0	24cbc74	I	dword 120 -> 240 in data	only user 39f5a3
+333981		N		first-tick alignment only (at most 1/60 s)
+337a00	242a460	I	data float 0.0666667 -> 0.0333333	single user 2e2a40
+337a1a	242a464	I	data dword 240 -> 480	single user 2e46e7
+337b75	2e1fc2	I	cmp 0x1d -> 0x3b	
+337f2b	2e3c0f,2e3c19,2e3c3a	F	-0.060606, 0.030303, 0.060606 -> half	
+337fd9	2e3c5a	I	mov 0xf -> 0x1e	
+337ff6	2e3bbf	I	mov 0x1e -> 0x3c	
+338014	2e3b73	I	mov 0x5a -> 0xb4	
+338023	2e3b07	C	eax *= 2 before the store	random 150..299
+3399b0	2e4dfd	I	mov byte 0x96 -> 0xff	PC overflows to 0x2c; 0x12c does not fit a byte
+33da7d	2e4909	C	value 0.1 -> 0.05 on the not-flagged path only	the 0.1 compare before it stays
+33daa3	2e490d	F	0.23333 -> 0.11667	
+33e05d	2e3fe5	F	90 -> 180	
+341b80		X	script command that hands MULT to scripts, no PS4 entry at this table position	check that PS4 scripts have no such command
+341f40		X	script command that hands STEP to scripts	same check as 341b80
+343ded	4de300	C	xmm0 *= 2 before the jump to 4d1070	address is the function; exact place below
+344317	4dad71	C	xmm0 *= 2 before the jump to 4d1070	
+349d3f	4dcb3b	C	xmm0 *= 2 after the last 1c4330 call	
+349fe6	4e161b	C	xmm0 *= 2 before the store	
+358a73	1fffa7	C	xmm1 *= 0.5	
+358d1e	1ff93f	F	108 -> 216	
+359016	1ffcc3	C	vmaxss with xmm1*2 (keep xmm1)	
+35af2d	2faf80,2faf86,2faf92	I	lea +0x2710 -> +0x1388; cmp 0xffffd8ef -> 0x1388; ja -> jb	
+35d7c5	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 212880	
+366f01	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 27ff90	
+3670a6	27fdf7,27fe0d	I	0x1e -> 0x3c twice	the divisors 5 and 20 in 27ff90 still to be placed
+36f4a9	3c93b2	C	xmm1 *= 0.5	
+37498a	3b21ae	I	add eax,2 -> 1	
+37726e		N		first-tick alignment only (at most 1/60 s)
+37a499	2f9747	F	1.0 -> 0.5	
+37d2a3	2f4383,2f43b6,2f43e9,2f441c,2f444f,2f4482,2f44bb,2f44fb	C	xmm0 *= 0.5 before each of the 8 adds	
+37d451	2f47ac	C	xmm1 -= 0.5 after the load	
+385ce3	2cadec,2cadf0	I	shr 0x23 -> 0x24; add edx,edx + lea -> imul ecx,edx,20 + 2-byte nop	x % 10 -> x % 20
+385d7d	2cae8f,2cae93	I	as 385ce3	
+386999	2cacfb,2cacfe,2cad13,2cad26,2cad40	I	shr 0x14 -> 0x15, imul 0x1e -> 0x3c, cmp 0x12c -> 0x258, shr 0x14 -> 0x15, mov 0x5dc -> 0xbb8	
+386e7a	2cb23b	I	imul 0x1e -> 0x3c	
+387078	2c82c0	I	imul 0x1e -> 0x3c	
+387718	2c8278	I	imul 0x1e -> 0x3c	
+38797f	2c8206	I	imul 0x12c -> 0x258	
+390075	2d42e0,2d434e	I	imul by 0x1e -> 0x3c in both copies	
+393cf3		N		first-tick alignment only (at most 1/60 s)
+393cfc		X	PC-only screen, no PS4 fade call with 10 ticks	
+39418a	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 212130	
+3a839e		N		first-tick alignment only (at most 1/60 s)
+3a83ae	301e49	I	add 2 -> 1	event clock
+3a89df	3016d0	C	same edit as 2f2c57	
+3a8c2d		N		first-tick alignment only (at most 1/60 s)
+3a8e9e		N		first-tick alignment only (at most 1/60 s)
+3af05a	46a982	C	ecx >>= 1 after the store	tick counter stays in 60 Hz units
+3af0bc	46a9bb	C	xmm0 *= 0.5	
+3af108	46a982	C	same edit as 3af05a	
+3af147	46aa3a	C	xmm0 *= 0.5 after the load	serves both increments
+3af196	46aa3a	C	same edit as 3af147	
+3b41c1	4571f7	C	eax *= 2 and store it back to +a	
+3b8d15	516557	N		decides 3b8d23
+3b8d23	516557	C	run the decrement of the 4-bit counter only on every second tick	PC moved the counter to its own field +3aa
+3b9e72	517860	N		decides 3b9e88
+3b9e88	517da4	C	if ecx is not 0 then ecx = ecx*2 - 1	
+3ba218	5186c0	N		decides 3ba221
+3ba221	518700	C	al = al*2, +1 if not 0	PC adds one more if 250000()
+3c9707	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 4ff060	
+3d9171		X	scene list 1edad0	
+3d96b9		X	added double buffer	
+3da100	1b9ee6	F	1.0 -> 0.5 (argument of 4d0c10)	all other callers pass 0.0 or a clear
+3dd098	1b9ef3	F	1.0 -> 0.5 (argument of 1e68c0)	
+3dfedb	118efe	C	see the row for 118efe	same PC helper inlined
+3dff89	118efe	C	store r14d*2 at +10; keep the division by the unscaled count	
+3e2860	119965,11985b	C	if x < 1.0 then x = 2.0 (instead of max with 1.0)	1.0 is also the numerator, so do not edit the constant; second copy inlined in 1191d0
+3e286c		N		first-tick alignment only (at most 1/60 s)
+3e293c	119a31	C	if x < 1.0 then x = 2.0	see 3e2860
+3e2948		N		first-tick alignment only (at most 1/60 s)
+3e2e30	1175f0	I	mov byte 6 -> 0xc	
+3e2e4f	117603	F	0.16667 -> 0.083333	
+3e2f78	11965a	I	float immediate 1.0 -> 0.5	inlined in 1191d0; tail shared by modes 0x8000/0x20000/0x80000/0x100000
+3e2f93		N		first-tick alignment only (at most 1/60 s)
+3e303d	11965a	I	same edit as 3e2f78	
+3e3058		N		first-tick alignment only (at most 1/60 s)
+3e30df	11945e	C	xmm0 *= 2 after the load	inlined in 1191d0, mode 0x20000
+3e317f	117dc9	C	xmm0 *= 2 after the load	
+3e32c2	117e96,119675	I	float immediate 1.0 -> 0.5	two inlined copies
+3e32dd		N		first-tick alignment only (at most 1/60 s)
+3e336d	1193ac	C	xmm0 *= 2 after the load	inlined in 1191d0, mode 0x100000
+3e34b3	11781f	F	0.125 -> 0.0625	
+3e34db	117843	I	mov byte 8 -> 0x10	
+3e350c	117876	F	0.125 -> 0.0625	same constant
+3e3532	11789a	I	mov byte 8 -> 0x10	
+3e35e3	11773f	F	0.125 -> 0.0625	
+3e360b	117763	I	mov byte 8 -> 0x10	
+3e363c	117796	F	0.125 -> 0.0625	same constant
+3e3662	1177ba	I	mov byte 8 -> 0x10	
+3e4484	3ee5a2	F	0.125 -> 0.066667	DIFFERS FROM PC: 4-bit counter, PC overflows 16 to 0; use 15
+3e4505	3ee6ec	I	or 8 -> 0xf	see 3e4484
+3e4558	3ee647	F	0.125 -> 0.066667	same constant, see 3e4484
+3e45d9	3ee723	I	or 0x80 -> 0xf0	see 3e4484
+3e5d91	3ef072	C	esi *= 2 before idiv	
+3e5df2		N		first-tick alignment only (at most 1/60 s)
+3e9505	1e6fd5	C	r8d = [r14+8]*2	
+3e96c7	1e7013	C	ecx = [rbx+c]*2	
+3ebfb3	300108	C	xmm0 *= 0.5 after the load	
+3ec12e	300297	C	xmm2 *= 0.5 after the load	
+3ec152	3002c8	C	xmm3 *= 0.5 after the load	
+3ee6b2	288410	F	ad4984 0.11111 -> 0.055556, ad4988 -0.11111 -> -0.055556	one pair of constants does all 7 sites
+3ee723	288410	F	same edit as 3ee6b2	
+3ee776	288410	F	same edit as 3ee6b2	
+3eebd0	288410	F	same edit as 3ee6b2	
+3eec40	288410	F	same edit as 3ee6b2	
+3eec9c	288410	F	same edit as 3ee6b2	
+3eecf8	288410	F	same edit as 3ee6b2	
+3eef2d	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 4f1560	
+3ef122	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 4f1830	
+3ef30c	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 4f13c0	
+3ef581	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 4f16d0	
+3ef961	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 4f0dd0	
+3f1f4a	29ca96	C	xmm0 *= 0.5 before the add	
+3f1f77	29ca96	C	same edit as 3f1f4a	
+3f1f9f	29cacc	F	-0.33333 -> -0.16667	
+3f1ffe	29cd31	F	12 -> 24	DIFFERS FROM PC: PC divides by 12*step = 6, which eases faster, not slower
+3f204c	29cd31	F	same edit as 3f1ffe	
+3f2078	29cd31	F	same edit as 3f1ffe	
+3f20a0	29cd31	F	same edit as 3f1ffe	
+3f20c7	29cdd2	F	5 -> 10	
+3f20d7	29cda0	F	0.002 -> 0.001	
+3f210f	29ce06	F	vector ad54d0 -16.933, -25.4 -> half	
+3f2143	29ce06	F	same edit as 3f210f	
+3f2223	29cb45,29cb51	F	0.002 -> 0.001, 6 -> 12	DIFFERS FROM PC for the 6, as 3f1ffe
+3f22ce	29cbd1	F	12 -> 24	same constant as 3f1ffe
+3f231c	29cbd1	F	same edit as 3f22ce	
+3f2348	29cbd1	F	same edit as 3f22ce	
+3f2370	29cbd1	F	same edit as 3f22ce	
+3f3120	29e3ff	F	0.125 -> 0.0625	
+3f315b	29e42a,29e44a	F	-0.5 -> -0.25, 0.5 -> 0.25	
+3f40b5	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 4f68c0	
+3f5d19	28503b	F	-0.2 -> -0.1	
+3f5d47	285055	F	0.02 -> 0.01	
+3f5d77	28508f	F	-0.2 -> -0.1	
+3f5e2d	284fbf	F	0.1 -> 0.05	
+3f5e72	28538c	I	cmp 0xf -> 0x1e	
+3f5e8e	2853ae,2855ba	F	0.02 -> 0.01	
+3f5eb5	2853ab	I	cmp 0xf -> 0x1e	
+3f5fa6	284f01	F	0.00625 -> 0.003125	
+3f5fce	284ef9	F	0.1 -> 0.05	
+3f6024	2850d4	I	cmp 0xe -> 0x1d	
+3f6048	2850f8	F	0.03125 -> 0.015625	
+3f607a	285115	I	cmp 0xa -> 0x14	
+3f6313	285203,285236,2853e7,2854de,2856b4,2856e7	I	three mov 0xf -> 0x1e, three constants 15 -> 30	
+3f6c80	503633	F	0.034907 -> 0.017453	
+3f6d61	50372c	I	two-float table d7977c: halve both values	
+3f6d7c	50372c	I	same edit as 3f6d61	
+3f6d9f	50374b,503782	F	0.027083 -> 0.013542, -0.027083 -> -0.013542	
+3f6e00	5037cf	F	0.003125 -> 0.0015625	
+3f9f64	506d3d	I	cmp 0x10 -> 0x1f	
+3faa23	d79a40	I	six words at d79a40 (step 4) 1000 aaa 800 666 555 492 -> 800 555 400 333 2aa 249	data table, single user 507e84
+3fae56	5085b1	I	cmp 0x1e -> 0x3c	
+3fb2bd	50818c	I	add 8 -> 4	
+3fb2ed	5081b8	C	compare with 0xb4 (does not fit the 1-byte field)	
+3fc439	508832	I	cmp 0x3c -> 0x78	
+3fc550	506211,506215	I	mov 0x200 -> 0x100, mov 0xaaa -> 0x555	
+3fc5a7	506270,506290	I	add -0x800 -> -0x400, add 0x555 -> 0x2aa	
+3fc6d9	506463	F	0.5 -> 0.25	
+3fc75e	5064e1	I	cmp 3 -> 7	
+3fc793	5061b6	F	0.1 -> 0.05	
+3fc879	50652a	F	0.02 -> 0.01	
+3fc89d	506514	C	xmm3 *= 0.5 after	
+4062a6	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 20bda0	
+40760a	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 20a4b0	
+407a77	20a716	I	adc ecx,0 -> 3-byte nop	
+40aa32	415b5e	C	xmm0 *= 0.5 after the load	
+40adca	4130ef,4149fe	C	xmm0 *= 0.5 after the load	two inlined copies
+40ae57	413531,414e5e	C	xmm0 *= 0.5 after the load	two inlined copies
+40af1d		X	PC draws particle ribbons half-way between two updates; plain path with halved steps is used on PS4	
+40b1cc	412ea4,412eeb	C	step = [rbp-40]*0.5 unless the value is exactly 0.0 or 1.0 (then the full step)	
+417003		X	scene list 1ed0d0	
+4178ba	404e43	C	xmm0 += 0.5	(n-1)/n -> (n-0.5)/n
+417aad	4051a4	C	if ax != -1: ax *= 2	
+4187eb	3fdf06	C	xmm0 += 0.5	
+419195	400ce9	C	xmm0 *= 0.5 after the load	
+419232	400d70	C	xmm0 += 0.5	
+419299	400e53	C	xmm0 += 0.5	
+4192c9		X	scene list 1ed240	
+4192de		X	end-of-event check built on the added function 1ec6b0	
+4192f5		X	scene list 1ec6b0	
+419329		X	scene list 1ed020	
+419351	3ffafb,3ffbf5	C	if speed (+20) is 15 use 1.0 instead of the +1c factor	30-compare at 3ff82f stays; speed 15 then always takes the interpolating path
+41978c	3ffbf0	C	xmm0 = min(frame + 1, n - 0.5 + 0.0001), n = word +16	PS4 has no clamp; PC skips it for looping clips (flags +96 bit 0x40, +2e8 bit 1, +96 bit 0x10)
+41a3bb	400e53	C	same edit as 419299	
+41c1bc	405f89	C	xmm0 += 0.5	
+41c7c9	403ac0,40394b	C	xmm0 *= 0.5 before the store of +340	403ac0 is the setter, 40394b its inlined copy at the end of 402cf0
+41cc36	40168f,4013e8	F	16-byte constant 30,-1,-1,-1 -> 15,-1,-1,-1	two inits (d74f70, d74f50)
+41d9ac	402d34,402d60,402d67,402eff	I	float immediates 30.0 -> 15.0 twice; jmp short to 402da4; constant 1.0 -> 0.5	PC also halves the restored speed again if it was already 15; watch in tests
+422457	3f8916	I	mov 1 -> 2	
+42247a	3f871d	I	cmp 0xb -> 0x16	
+422553	3f89a3,3f89b0	I	mov cl,1 -> 2, cmp 3 -> 6	
+4225e4	3f8a5e	C	cl *= 2 before the store	
+424146	3f9453	I	cmp 0x1e -> 0x3c	
+425827	3f7f91,3f7f9f	F	1.0 -> 0.5, -1.0 -> -0.5	
+42587c	3f7fe3	F	57.296 -> 28.648	
+425bc8	3f8539	N	cap of 90 stays: signed byte, and the threshold becomes 60	
+425bed	3f8547	I	mov dl,0x1e -> 0x3c	
+425bfd	3f8559	I	cmp 2 -> 5	
+425c25	3f84f8	N	cap of 90 stays, see 425bc8	
+425c42	3f8591	I	cmp 0x1e -> 0x3c	
+42eec6	3e2377,3e23ff,3e2453,3e24b3	F	-1.0 -> -0.5	
+42ef09	3e23ff	F	see 42eec6	
+42ef52	3e2453	F	see 42eec6	
+42f0e6	41878b,418841	C	movabs high half 0.033333 -> 0.016667 (in place); xmm0 *= 0.5 before the store	
+42f0ee	418833	I	mov 0x1e -> 0x3c	
+43ef7a		N		first-tick alignment only (at most 1/60 s)
+43f1a8	5133c2	C	skip the emit part (go to 51336b) when r14d is odd	
+442341	513440	F	2.0 -> 1.0	
+442c32	3364af	C	esi &= ~1 before the call	
+442c62	3364e5	C	scale the vector at [r13] by 0.5 before the add	
+449034		N		first-tick alignment only (at most 1/60 s)
+44cb7c	33127a	C	go to 3315fb when [rbx+40] is even	position history for trails
+4503ec	370366	C	if [rbx+44] is not 0 and [rbx+40] is even go to 370564 (newest entry only)	position history for trails
+45c81c	376d45	C	cx *= 2	
+45c861	376e4e	C	ax *= 2	
+45d18c	379835	C	cx *= 2	
+45d1d1	37993e	C	ax *= 2	
+45db9c	37c305	C	cx *= 2	
+45dbe1	37c40e	C	ax *= 2	
+45e790	372869,374a69	C	cx *= 2 after the load	two copies
+45e7cc	372963,374b63	C	ax *= 2 after the load	two copies
+45f510	374a70	C	cx *= 2	
+45f54c	374b6a	C	ax *= 2	
+46abe6	2da1ae	I	add 0x1c2 -> 0x384	
+46e9c4		N		first-tick alignment only (at most 1/60 s)
+46eba3		N		first-tick alignment only (at most 1/60 s)
+46ed3b	3a1342	C	xmm1 += 1.0 after the conversion (end frame, type 3; was wrongly 3a1242)	
+46f254		N		first-tick alignment only (at most 1/60 s)
+46faa0		N		position 0-1 lookup, a longer table only makes it finer
+46facf		N		position 0-1 lookup, a longer table only makes it finer
+46faef		N		position 0-1 lookup, a longer table only makes it finer
+46fb00		N		position 0-1 lookup, a longer table only makes it finer
+46fb40		N		position 0-1 lookup, a longer table only makes it finer
+46fb76		N		position 0-1 lookup, a longer table only makes it finer
+46fbb0		N		position 0-1 lookup, a longer table only makes it finer
+46fbdf		N		position 0-1 lookup, a longer table only makes it finer
+470109	127152	F	0.033333 -> 0.016667	
+47013e	127173,127193	F	0.1 -> 0.05, -0.1 -> -0.05	
+470254	1275ba	C	increment the frame index only on every second tick	index into 30-entry tables; PC has 60-entry tables
+470314	1275ba	C	same edit as 470254	
+47039f	1275ba	C	same edit as 470254	
+4707c3	126d11	F	0.16667 -> 0.083333	
+470815	126d51	I	cmp 2 -> 5	
+470859	126e0c	I	cmp 7 -> 0xd	
+470898	126ca2	F	0.05 -> 0.025	
+470906	126cf6	I	cmp 0x15 -> 0x29	
+4709c5	126c3a	F	0.16667 -> 0.083333	
+470a17	126c7a	I	cmp 2 -> 5	
+470a5b	126e5b	I	cmp 7 -> 0xd	
+470ab3	126b54	F	0.033333 -> 0.016667	
+470ba3	126f03	F	0.33 -> 0.165	
+470bd1	1270d4	C	increment the frame index only on every second tick	see 470254
+470ccf	1270d4	C	same edit as 470bd1	
+470d56	1270d4	C	same edit as 470bd1	
+470d99	126ed2,126f5d	F	0.33 -> 0.165, -0.33 -> -0.165	
+470f51	1272a3	F	0.033333 -> 0.016667	
+470f8e	1272c4,1272e4	F	0.1 -> 0.05, -0.1 -> -0.05	
+47116b	11a9c7	C	inc cl only on every second tick	8-entry table, PC resamples to 16
+4713bd	11ac49	F	-0.375 -> -0.1875	
+4714aa	11ac07	C	inc cl only on every second tick	30-entry table
+4714d5	11acda	F	-0.375 -> -0.1875	
+471649		N		first-tick alignment only (at most 1/60 s)
+471684		N		first-tick alignment only (at most 1/60 s)
+4716c7	11eb9d,11ebf9	F	0.125 -> 0.0625, -0.125 -> -0.0625	
+47171b	11ebd2,11ec0c	C	inc al only on every second tick	
+471755	11ebb0	C	inc cl only on every second tick	
+47178e	11ebd2	C	same edit as 47171b	
+4717e9		X	scene list 1ed1e0	
+4718d9		N		first-tick alignment only (at most 1/60 s)
+471b7e	120d25	F	-0.125 -> -0.0625	
+471d63	120f80	F	0.125 -> 0.0625	
+471da2	120c54	F	-0.125 -> -0.0625	
+472411	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+47241d	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+472429	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+472435	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+47243e	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+47244a	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+472453	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+47245f	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+472468	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+472474	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+47247d	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+472489	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+472492	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+47249e	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+4724a7	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+4724b3	120db5,120f9e	C	run the accumulate loop (120db5-120f6e) and the +14 step only on every second tick	
+47298d	122124	F	-0.125 -> -0.0625	
+472a50	122369,122695	C	same edit as 472b00	
+472a5e	122369,122695	C	same edit as 472b00	
+472a6c	122369,122695	C	same edit as 472b00	
+472a77	122369,122695	C	same edit as 472b00	
+472a7e	122369,122695	C	same edit as 472b00	
+472b00	122369,122695	C	run the accumulate loop and the +c step only on every second tick; on the others go to 122677	
+472b37	122369,122695	C	same edit as 472b00	
+472b6e	122369,122695	C	same edit as 472b00	
+472bb9	12267c	F	0.125 -> 0.0625	
+472bfe	1221d6	F	-0.125 -> -0.0625	
+472c75	122d4b	C	al *= 2 before the store of +3	
+4742fe	3c6b4d	F	108 -> 216	
+47be90	4178d0	I	movabs 0x3f8000003f800000 -> 0x3f0000003f800000	
+4fe95a		N		first-tick alignment only (at most 1/60 s)
+4ff167		N		first-tick alignment only (at most 1/60 s)
+51221b	408a7e	C	xmm0 *= 0.5 after	
+512234	408aad	C	xmm0 *= 0.5 after	
+513183	11c185	C	xmm0 *= 0.5 before the store	
+513199	11c185	C	same edit as 513183	
+51325e		N		first-tick alignment only (at most 1/60 s)
+514575	11d337	C	xmm2 *= 0.5 after	
+51464a	11d48e	F	1.0 -> 0.5	
+51465b	11d46c	F	1.0 -> 0.5	
+514694		N		first-tick alignment only (at most 1/60 s)
+515676	11a0ad	F	-0.125 -> -0.0625	
+515a03	11a364	C	xmm0 *= 0.5 after the load	
+51769c	11f6d2	F	-0.125 -> -0.0625	
+517d09	11f5db	C	xmm0 *= 0.5 after the load	
+517d8c	11fb4f	F	0.1 -> 0.05	
+517dc5	11f522	C	al *= 2 before the store of +2d	
+517df2	11f8a5	C	xmm1 *= 0.5 after the load	
+517e0b	11f8d6	F	-0.2 -> -0.1	
+517e98	11f8a5	C	same edit as 517df2	
+517eb5	11fa14	F	0.1 -> 0.05	
+517f38	12086d	C	al *= 2 before the store of +2c	
+517f4c	11f848	F	0.8 -> 0.894427	DIFFERS FROM PC: PC uses 0.4; square root keeps the decay rate
+51888d	11f51f	C	eax = (eax + r9d)*2 before the byte store	byte field: must stay below 128 before doubling
+518957	11b0ee	C	xmm1 *= 0.5 after the load	
+518972	11b0fd	C	xmm1 *= 0.5 after the load	
+518ff8	4084a0	C	add the acceleration only when ebx is even	
+519015	4084a5	C	xmm5 = [rax+4]*0.5 + [rax]	
+519c22	121908	F	0.025 -> 0.0125	
+519d33	121a0e	I	cmp 0xa -> 0x14	
+519d86	121a4d	I	cmp 8 -> 0x10	
+519daa	121a87	I	cmp 5 -> 0xa	
+519dca	121a4d	I	same edit as 519d86	
+519dee	121a87	I	same edit as 519daa	
+519e28	121a7c	I	cmp 0x14 -> 0x28	
+519ea4	121b93	F	-0.06 -> -0.03	
+519ecb	121d81	F	0.06 -> 0.03	
+519f00	121ac5	F	-0.01 -> -0.005	
+519f27	121bc3	F	0.01 -> 0.005	
+519f4b	121bec	F	-0.02 -> -0.01	
+519f80	121b38	F	0.02 -> 0.01	
+519fac	121afa	F	0.02 -> 0.01	
+519ffe	121b38	F	same edit as 519f80	
+51a028	121bec	F	same edit as 519f4b	
+51a04d	121b59	F	-0.02 -> -0.01	
+51a83b	11baf8	C	esi *= 2 after	
+51a9df	11bed4	C	esi *= 2 after	
+51b171	4096f8	C	eax >>= 1 after the load	PC interpolates between entries
+51b2fd	40974b	I	cmp 0x1d -> 0x3b	
+51c468	10b8b7	C	do the +6 step and the history push only on every second tick	
+51caee	10c074,10c096	F	0.5 -> 0.25, -0.2 -> -0.1	
+51d141	408056	C	xmm0 = sqrt(xmm0) after the load	damping factor per tick
+51d432	407715	C	step the count only on every second tick (else keep the old value)	
+51dc96	125c2b	F	0.033 -> 0.0165	
+51dcca	125c4c,125c90	F	-0.1 -> -0.05, 0.1 -> 0.05	
+51de4d	125d4b	F	0.033 -> 0.0165	
+51de7c	125d70,125e33	F	-0.1 -> -0.05, 0.1 -> 0.05	
+51e0a8	125b71,125bb2	F	-0.1 -> -0.05, 0.1 -> 0.05	
+51e18a	125fbb	F	0.033 -> 0.0165	
+51e1b9	125fe0	F	-0.1 -> -0.05	the opposite branch at 1260a3 has its own +0.1
+5246e4	43a2f9	C	skip the call when [rbx+44] is even and not 0	
+52470e	43a2f9	C	same edit as 5246e4	
+5269d1		N		first-tick alignment only (at most 1/60 s)
+526db0	441c2f	N		decides 526db5
+526db5	441c39	C	compare the limit with count >> 1	DIFFERS FROM PC: PC multiplies the count by 2, which would fire too early
+528b11		N		first-tick alignment only (at most 1/60 s)
+528f2f	44370c	N		decides 528f34
+528f34	443716	C	compare the limit with count >> 1	DIFFERS FROM PC, see 526db5
+53b129	51b10b	F	-1.0 -> -0.5	
+53e47f	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 520d40	
+53f000	522040	C	edx *= 2 at entry	text wait command
+53f052	522040	C	si *= 2 when si > -1	same cave as 53f000
+53f085	522040	C	cx *= 2 when cx > -1	same cave as 53f000
+53f19c	521a27	C	esi *= 2, then mov r8d,esi	
+53f2c9	521b90	C	dx *= 2 before the store	
+54b342		N		first-tick alignment only (at most 1/60 s)
+54b353		N		first-tick alignment only (at most 1/60 s)
+553550	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 554370	
+55497b	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 557000	
+57c8c6	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 53a360	
+57f80a	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 55f340	
+58035c	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 55fee0	
+58151c	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 55e570	
+582a37	25bb77	C	dispatcher: skip the update call on every second tick when the handler is 55b550	
+67ac10		X	PC movie decoder	

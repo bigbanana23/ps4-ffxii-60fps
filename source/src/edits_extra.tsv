@@ -1,0 +1,44 @@
+# edits that are not in the first site lists; same columns as edits.tsv. First column: PC address, or what the edit is for
+pacing	f91e5	I	mov edi,2 -> 1 (swap interval at init)
+pacing	246207	C	STOCK60 = (2cfa0() != 0), then edi = 1 always	stock: 1 while the map loads, else 2; replaces mov+adc (8 bytes)
+pacing	2468a2	C	STOCK60 = 1, then call 26bd0(1)	modes 3/5 already run at 60 Hz in stock
+250801	24622f	I	add 2 -> 1	60ths clock 2cc9134; the other +2 clocks (24607b, 2460e7, 24615f, 301e49) are in edits.tsv
+2508b5	2463c5	I	mov edi,2 -> 1 (ticks per pass handed to 4f40a0)	PC 367200(184950())
+25074f	2460ca	I	mov r14d,2 -> 1 (ticks per pass handed to 4f40a0)	PC 250730: 2 / MULT
+1d8085	1e4c1	F	-0.1 -> -0.05	pulse of the loading/save icon
+1d8529	1f465	C	xmm1 *= 0.5 after the load of [rbx+64]	DIFFERS FROM PC: PC steps by 0.5, PS4 by 6
+1d8240	1f3e4	C	xmm1 *= 0.5 after the load of [rbx+8c]	DIFFERS FROM PC: PC does not scale this pulse
+25dfca	1cf5f9	C	if gates are active and slot byte +16 is set: clear it and leave through 1cf7c7 (after the store of 1cf7bc)	script threads: a yield costs 2 ticks; slot = r15+r14*8, save it in SLOT; byte +16 is unused on PS4 and is the one PC uses
+25e4c0	1cb6b3	C	LASTOP = r15b, then the two replaced moves (7 bytes)	last opcode of the script interpreter
+25e111	1cf7b7	C	LASTOP = 0, call 1c47c0; if LASTOP is not 58, 59, 5d or 5e set byte +16 of SLOT; go to 1cf7c7 after the store of 1cf7bc	wait opcodes poll every tick, as in PC's normal context; their wait counts are doubled (4d19e3)
+25e127	1cf7bc	C	set byte +16 of SLOT, do the store, go to 1cf7c7	all other thread states that end the turn
+250896	2463af	C	call 2a7960 only on every second tick (UI bit)
+28e2c0	280d21	C	call 508c50 only on every second tick (UI bit)
+3e01a9	1165f7	C	call 11df60 only on every second tick (TICK_E)
+3fa7f8	506580	C	on every second tick go straight to 506781 (UI bit)	trail history of 4 points
+47748f	10e150	C	return at once on every second tick (TICK_E)
+32e044	-	N	file read queue, pumped more often on PS4: harmless
+35ffe3	-	N	PS4 1fd430 counts the pad samples since the last pass by itself	also 360046, 36008d
+361186	-	N	PS4 1fc0c0 divides by the swap interval, corrects itself	also 361266
+1ec760	-	N	hides one in-between picture at listed camera cuts (0 ticks, then 2); time stays the same	optional polish after the visual check; also 1ec680, 1ec690, 1ec6a0
+1ed130	-	N	chooses between two equal ways to time script waits	PS4 uses one way everywhere; also 1ed180, 1edc80, 34e67a
+1edad0	-	N	one scene exception for a camera or motion	also 1edbb0, 1edcd0; look at these scenes in the test
+parity	1b9ec0	C	TICK_L ^= 1 at entry	for 1270d4, 1275ba
+parity	fc6e0	C	TICK_E ^= 1 at entry	for 10b8b7, 11a9c7, 11ac07, 11ebb0, 11ebd2, 11ec0c, 120db5, 120f9e, 122369, 122695, 407715, 516557, 1165f7, 10e150
+none	f9bd7,f8b05	N	frame-drop catch-up with 1/30 s	no writer of its switch 2a9bb64 found, so it looks off in stock; PC removed it
+# inlined copies missed at first (found 2026-12-25 with inl.py/near.py/twins.py after the walking speed bug)				
+4742fe	3c6e8c	F	108 -> 216	the live copy (player on the stick); 3c6b4d is dead code
+3f3120	29e569,29e689	F	0.125 -> 0.0625	inlined twice in 29e4d0; 29e3a0 is dead code
+3f315b	29e594,29e6b4,29e5c0,29e6d0	F	-0.5 -> -0.25, 0.5 -> 0.25	same
+32cf10	2eb0b8	F	0.1 -> 0.05	inlined in 2eaf50
+387718	2cb154,2c850d	I	imul 0x1e -> 0x3c	inlined in 2cb000 and 2c8420
+51e1b9	1260a3	F	0.1 -> 0.05	PC scales one value for both directions
+3e2f78	116e89	I	float immediate 1.0 -> 0.5	inlined in 116bb0
+3e303d	117b7e	I	float immediate 1.0 -> 0.5	live copy 117af0
+358a73	20019d	C	xmm1 *= 0.5	inlined in 200090; 1fff60 is dead code
+3ba221	516f27	C	al = al*2, +1 if not 0	inlined in 515ee0; 5186c0 is dead code
+3dfedb	118e68	C	store r14d*2 at +10	second helper 118e10
+3e336d	116e2c	C	xmm0 *= 2 after the load	inlined in 116bb0
+513183	11c9ac	C	xmm0 *= 0.5 before the store	inlined in 11c1b0
+51a83b	11ba04	C	rdx *= 2 after	inlined in 11b6d0
+3205ad	19cfeb,19d0af	C	save edi at entry, xmm result *= 0.5 when it is one of 0-5, 7-11, 25, 27	second copy 19cfd0 of 1a0d20, 15 callers

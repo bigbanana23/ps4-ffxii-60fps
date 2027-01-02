@@ -99,6 +99,10 @@ If you use 1.0, replace the XML file, or apply the new BPS file to the original 
 
 Much of the PS4 game counts time in 30 fps steps. The PC version of the game already supports 60 fps, so this patch applies the PC version's timing method to the PS4 executable. The hooks check the menu setting and use either the 60 fps or the original timing. With 30 FPS selected, every changed place was checked to behave as in the unpatched game.
 
+## Source code
+
+The source and a script that builds these files from it are in the folder [`source`](source).
+
 ## Notes
 
 - Keep a backup of your saves, as with any patch.

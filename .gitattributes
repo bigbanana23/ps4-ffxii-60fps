@@ -1,2 +1,3 @@
 *.xml -text
 *.bps binary
+/source/** -text
